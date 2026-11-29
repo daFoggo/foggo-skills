@@ -1,0 +1,6 @@
+# local-only / reproducible
+plugins/
+skills-backup-superpowers/
+*.bak*
+# nested git clone (38MB pack); restore with: git clone https://github.com/alchaincyf/huashu-design.git skills/huashu-design
+skills/huashu-design/
