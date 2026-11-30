@@ -1080,6 +1080,26 @@
       "skillFolderHash": "5de63a6e7c0181d4e723cdfc801d53291b112a58",
       "installedAt": "2026-11-25T07:23:02.406Z",
       "updatedAt": "2026-11-25T07:23:02.406Z"
+    },
+    "agent-desktop": {
+      "source": "vercel-labs/agent-desktop",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vercel-labs/agent-desktop.git",
+      "commit": "e3d65c25fd9a5271b6cbc0c98b7761a4815377c0",
+      "skillPath": "skills/agent-desktop/SKILL.md",
+      "skillFolderHash": "b509439767dfc7cb042a658b69bb21147bc3cfcc",
+      "installedAt": "2026-11-30T02:48:11.364Z",
+      "updatedAt": "2026-11-30T02:48:11.364Z"
+    },
+    "diagram-design": {
+      "source": "cathrynlavery/diagram-design",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/cathrynlavery/diagram-design.git",
+      "commit": "795eec47fd376e5dda0b9e056a49520060cd2f13",
+      "skillPath": "skills/diagram-design/SKILL.md",
+      "skillFolderHash": "f337988b404562c52254397c65dd49455c1398fb",
+      "installedAt": "2026-11-30T04:26:06.924Z",
+      "updatedAt": "2026-11-30T04:26:06.924Z"
     }
   },
   "dismissed": {

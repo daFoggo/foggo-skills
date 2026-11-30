@@ -1,10 +1,10 @@
-# Hub = ~/.agents/skills (Codex reads it natively). Claude + Antigravity get per-skill junctions.
+﻿# Hub = ~/.agents/skills (Codex reads it natively). Claude + Antigravity get per-skill junctions.
 # Real skill dirs that an installer dropped into a target are moved into the hub, then linked back.
 # Dry-run by default; pass -Apply to change anything. Never deletes: conflicts are only reported.
 param([switch]$Apply)
 $h    = $env:USERPROFILE
 $hub  = "$h\.agents\skills"
-$targets = @("$h\.claude\skills", "$h\.gemini\antigravity\skills")
+$targets = @("$h\.claude\skills", "$h\.gemini\antigravity\skills", "$h\.codex\skills")
 $skip = @('synced', '.system')  # plugin-managed / agent built-ins
 function Act($msg, [scriptblock]$do) { if ($Apply) { & $do; "DONE  $msg" } else { "PLAN  $msg" } }
 
@@ -29,3 +29,4 @@ foreach ($t in $targets) {
   # 3) report dangling links
   if (Test-Path $t) { Get-ChildItem $t -Force -Directory | Where-Object { $_.LinkType -and -not (Test-Path $_.FullName) } | ForEach-Object { "WARN  dangling link: $($_.FullName)" } }
 }
+
