@@ -62,7 +62,7 @@ function Get-DomainGroup($dirName) {
   if ($dirName -match '^(gsap-|animate|animation-|choreograph|svg-animation|find-animation|improve-animations|review-animations|remove-animations|gestures)') { return 'Animation & GSAP' }
   if ($dirName -match '(auth|two-factor|email-and-password|organization-best-practices)') { return 'Auth & Organizations' }
   if ($dirName -match '^(neon|payload|cms-migration)') { return 'Neon, Payload & CMS' }
-  if ($dirName -match '^(vercel-|apple-design|ask-emil|ask-sonner|design-|huashu-design|learn-taste|pick-ui-library|prototype|redesign-screen|taste-skill|pptx|diagram-design|data-visualization)') { return 'React, UI & Design' }
+  if ($dirName -match '^(vercel-|apple-design|ask-emil|ask-sonner|design-|huashu-design|impeccable|learn-taste|pick-ui-library|prototype|redesign-screen|taste-skill|pptx|diagram-design|data-visualization)') { return 'React, UI & Design' }
   return 'Principles, Automation & Tools'
 }
 
@@ -117,7 +117,7 @@ if ($Project -or $Pack) {
     'auth'      = '(auth|two-factor|email-and-password|organization-best-practices)'
     'payload'   = '^(payload|cms-migration)'
     'react'     = '^(vercel-composition|vercel-react-best|ask-sonner)'
-    'design'    = '^(apple-design|ask-emil|design-|huashu-design|learn-taste|pick-ui-library|prototype|redesign-screen|taste-skill|pptx|diagram-design)'
+    'design'    = '^(apple-design|ask-emil|design-|huashu-design|impeccable|learn-taste|pick-ui-library|prototype|redesign-screen|taste-skill|pptx|diagram-design)'
   }
   if (-not $packPatterns.ContainsKey($Pack)) {
     Write-Error "Unknown pack '$Pack'. Valid packs: $($packPatterns.Keys -join ', ')"
