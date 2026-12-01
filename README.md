@@ -3,7 +3,7 @@
 Backup of `~/.agents` (single hub for Claude Code, Codex, Antigravity skills).
 
 - `skills/` - core global skills (~11 skills, including `skill-router`, always loaded)
-- `skills-library/` - on-demand specialist skills (122 skills) + auto-generated `INDEX.md`
+- `skills-library/` - on-demand specialist skills (134 skills) + auto-generated `INDEX.md`
 - `.skill-lock.json` - `npx skills` manifest (source + hash per skill)
 - `sync-skills.ps1` - links `skills/` into `~/.claude/skills`, `~/.gemini/antigravity/skills`, and `~/.codex/skills` (junctions), prunes dangling links, and rebuilds `skills-library/INDEX.md`; dry-run by default, `-Apply` to change
 
