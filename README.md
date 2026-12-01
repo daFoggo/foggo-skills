@@ -2,11 +2,18 @@
 
 Backup of `~/.agents` (single hub for Claude Code, Codex, Antigravity skills).
 
-- `skills/` - the skill folders (hub, real dirs)
+- `skills/` - core global skills (~11 skills, including `skill-router`, always loaded)
+- `skills-library/` - on-demand specialist skills (122 skills) + auto-generated `INDEX.md`
 - `.skill-lock.json` - `npx skills` manifest (source + hash per skill)
-- `sync-skills.ps1` - links hub skills into `~/.claude/skills` and `~/.gemini/antigravity/skills` (junctions); dry-run by default, `-Apply` to change
+- `sync-skills.ps1` - links `skills/` into `~/.claude/skills`, `~/.gemini/antigravity/skills`, and `~/.codex/skills` (junctions), prunes dangling links, and rebuilds `skills-library/INDEX.md`; dry-run by default, `-Apply` to change
+
+Optional per-project pack linking (creates junctions into `<project>/.agents/skills/`):
+```powershell
+powershell -File ~/.agents/sync-skills.ps1 -Project D:\path\to\repo -Pack expo -Apply
+```
+Valid packs: `expo`, `seo`, `gsap`, `animation`, `neon`, `auth`, `payload`, `react`, `design`.
 
 Restore on a new machine:
 1. `git clone https://github.com/daFoggo/foggo-skills.git ~/.agents`
-2. `git clone https://github.com/alchaincyf/huashu-design.git ~/.agents/skills/huashu-design`
+2. `git clone https://github.com/alchaincyf/huashu-design.git ~/.agents/skills-library/huashu-design`
 3. `powershell -File ~/.agents/sync-skills.ps1 -Apply`
