@@ -1,6 +1,7 @@
 ﻿# Hub = ~/.agents/skills (core global; Codex reads it natively). Claude + Antigravity get per-skill junctions.
 # Library = ~/.agents/skills-library (on-demand archive + INDEX.md).
 # Real skill dirs that an installer dropped into a target are moved into the hub, then linked back.
+# Library skills that `npx skills update` reinstalled into the hub go back to the library (newer copy wins).
 # Dry-run by default; pass -Apply to change anything.
 param(
   [switch]$Apply,
@@ -149,8 +150,24 @@ foreach ($t in $targets) {
       else { Act "move $src -> $hub\$n" { Move-Item $src "$hub\$n" } ; Act "link $t\$n -> hub" { New-Item -ItemType Junction -Path "$t\$n" -Target "$hub\$n" | Out-Null } }
     }
   }
-  # 2) hub skills missing in target -> junction
-  Get-ChildItem $hub -Force -Directory | Where-Object { $_.Name -notin $skip -and $_.Name -notlike '.*' } | ForEach-Object {
+}
+
+# 1b) `npx skills update` reinstalls library skills into the hub: the hub copy is the newer one, so it replaces
+#     the library copy and leaves the hub (its target junctions then dangle and step 3 prunes them).
+$libNames = @(if (Test-Path $lib) { (Get-ChildItem $lib -Directory).Name })
+Get-ChildItem $hub -Force -Directory | Where-Object { -not $_.LinkType -and $_.Name -in $libNames } | ForEach-Object {
+  $n = $_.Name; $src = $_.FullName
+  Act "return updated library skill $n -> $lib\$n" {
+    # Move first, delete the old copy last, so a failed move never loses the skill.
+    Move-Item $src "$lib\$n.updating"
+    Remove-Item "$lib\$n" -Recurse -Force
+    Rename-Item "$lib\$n.updating" $n
+  }
+}
+
+foreach ($t in $targets) {
+  # 2) hub skills missing in target -> junction (library names are skipped: 1b moves them out of the hub)
+  Get-ChildItem $hub -Force -Directory | Where-Object { $_.Name -notin $skip -and $_.Name -notlike '.*' -and $_.Name -notin $libNames } | ForEach-Object {
     $n = $_.Name
     if (-not (Test-Path "$t\$n") -and -not ((Get-Item "$t\$n" -Force -ErrorAction SilentlyContinue))) {
       Act "link $t\$n -> hub" { New-Item -ItemType Junction -Path "$t\$n" -Target "$hub\$n" | Out-Null }
