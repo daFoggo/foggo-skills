@@ -13,7 +13,7 @@ powershell -File ~/.agents/sync-skills.ps1 -Project D:\path\to\repo -Pack expo -
 ```
 Valid packs: `expo`, `seo`, `gsap`, `animation`, `neon`, `auth`, `payload`, `react`, `design`.
 
-Update skills: `npx skills update -g -y`, then `powershell -File ~/.agents/sync-skills.ps1 -Apply`.
+Update skills: `powershell -File ~/.agents/sync-skills.ps1 -Update` (runs `npx skills update -g -y`, then syncs). A plain `npx skills update -g` is also fixed by the Claude Code SessionStart hook, which runs `sync-skills.ps1 -Apply` at every session start.
 
 Restore on a new machine:
 1. `git clone https://github.com/daFoggo/foggo-skills.git ~/.agents`

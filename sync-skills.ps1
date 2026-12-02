@@ -5,6 +5,8 @@
 # Dry-run by default; pass -Apply to change anything.
 param(
   [switch]$Apply,
+  [switch]$Update,  # run `npx skills update -g -y` first, then sync with -Apply
+
   [string]$Project,
   [string]$Pack
 )
@@ -137,6 +139,13 @@ if ($Project -or $Pack) {
     }
   }
   exit 0
+}
+
+if ($Update) {
+  Push-Location $h  # global update; outside any project so the CLI does not pick project scope
+  try { npx -y skills update -g -y } finally { Pop-Location }
+  if ($LASTEXITCODE) { Write-Error "npx skills update failed ($LASTEXITCODE); hub left as is"; exit $LASTEXITCODE }
+  $Apply = $true
 }
 
 New-Item -ItemType Directory -Force $hub | Out-Null
