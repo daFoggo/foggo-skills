@@ -1,11 +1,11 @@
 ---
 name: skill-router
-description: On-demand router for 135 specialist skills (Expo/EAS/RN/Swift/Gluestack, SEO, GSAP/SVG/web animation, Better Auth, Neon, Payload CMS, React/Vercel, UI/slides/diagrams/data-viz, generative art/docs/MCP, desktop/browser automation, principles). Use when a task or SDLC stage needs a specialist skill not in the active list.
+description: On-demand router for 142 specialist skills (135 top-level) (Expo/EAS/RN/Swift/Gluestack, SEO, GSAP/SVG/web animation, Better Auth, Neon, Payload CMS, React/Vercel, UI/slides/diagrams/data-viz, generative art/docs/MCP, desktop/browser automation, principles). Use when a task or SDLC stage needs a specialist skill not in the active list.
 ---
 
 # Skill Router
 
-135 specialist skills live in `~/.agents/skills-library/` instead of global startup context to save ~10k+ tokens per session.
+142 specialist skills (135 top-level) live in `~/.agents/skills-library/` instead of global startup context to save ~10k+ tokens per session.
 
 ## When to use
 - The user asks for a domain listed above, OR

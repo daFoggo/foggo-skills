@@ -26,7 +26,7 @@ function Get-SkillMeta($skillDir) {
   $name = $skillDir.Name
   $desc = ''
   if (Test-Path $file) {
-    $lines = Get-Content -Path $file -TotalCount 40 -ErrorAction SilentlyContinue
+    $lines = Get-Content -Path $file -Encoding UTF8 -TotalCount 40 -ErrorAction SilentlyContinue
     $inFm = $false
     $captureDesc = $false
     $descParts = @()
@@ -54,7 +54,7 @@ function Get-SkillMeta($skillDir) {
     }
     $desc = ($descParts -join ' ') -replace '\s+', ' '
     $desc = $desc.Trim()
-    if ($desc.Length -gt 140) { $desc = $desc.Substring(0, 137) + '...' }
+    if ($desc.Length -gt 320) { $desc = $desc.Substring(0, 317) + '...' }  # keep `Use when` triggers
   }
   [PSCustomObject]@{ Name = $name; Dir = $skillDir.Name; Desc = $desc }
 }
@@ -89,7 +89,7 @@ function Build-LibraryIndex {
   $out = @(
     '# Skills Library Index'
     ''
-    "Archived on-demand skills ($($dirs.Count) total). Read ``~/.agents/skills-library/<name>/SKILL.md`` only when needed."
+    "Archived on-demand skills ($($dirs.Count) top-level). Read ``~/.agents/skills-library/<name>/SKILL.md`` only when needed."
     ''
   )
   foreach ($k in $groups.Keys) {
@@ -97,6 +97,8 @@ function Build-LibraryIndex {
     $out += "## $k ($($groups[$k].Count))"
     foreach ($item in $groups[$k]) {
       $out += "- **$($item.Dir)**: $($item.Desc)"
+      $subs = @(Get-ChildItem (Join-Path $lib $item.Dir) -Recurse -Filter SKILL.md -ErrorAction SilentlyContinue | Where-Object { $_.Directory.Name -ne $item.Dir } | ForEach-Object { $_.Directory.Name })
+      if ($subs.Count) { $out += "  - sub-skills (nested, read their own SKILL.md): $($subs -join ', ')" }
     }
     $out += ''
   }
