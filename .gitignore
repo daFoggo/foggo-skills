@@ -2,7 +2,4 @@
 plugins/
 skills-backup-superpowers/
 *.bak*
-# nested git clone (38MB pack); restore with: git clone https://github.com/alchaincyf/huashu-design.git skills-library/huashu-design
-skills/huashu-design/
-skills-library/huashu-design/
 skills-backup-conflicts/

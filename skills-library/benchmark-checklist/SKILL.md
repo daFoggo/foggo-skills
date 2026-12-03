@@ -37,3 +37,10 @@ For a quick ballpark the user asked for, one run is enough. Still check question
 
 - Vet the **Perf issue** playbook's baseline before the playbook plans from it, and every number after that.
 - Vet the **Hillclimb** playbook's harness before it is frozen. The frozen harness then prints error and work counts, so each keep-or-revert checks questions 4 and 7 for free.
+
+## Before you trust the number
+
+- Write the decision before you run: name the result that would change it, and the noise floor. Stop when run-to-run spread exceeds the effect.
+- Ask "why not double?": name the resource or code path that bounds the result, from a profile or counters taken during a run. A guess from reading code is not a limiter.
+- List what else the number could be measuring (errors, skipped or cached work, code that never ran, an untuned side, noise, a piece too small to matter) and rule out each with evidence.
+- Keep the run count, spread and limiter with the number. For an eval result, ask whether every run did the task and whether the gap holds across trials and models.

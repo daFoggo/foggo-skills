@@ -1,4 +1,4 @@
-﻿# Hub = ~/.agents/skills (core global; Codex reads it natively). Claude + Antigravity get per-skill junctions.
+# Hub = ~/.agents/skills (core global; Codex reads it natively). Claude + Antigravity get per-skill junctions.
 # Library = ~/.agents/skills-library (on-demand archive + INDEX.md).
 # Real skill dirs that an installer dropped into a target are moved into the hub, then linked back.
 # Library skills that `npx skills update` reinstalled into the hub go back to the library (newer copy wins).
@@ -59,46 +59,43 @@ function Get-SkillMeta($skillDir) {
   [PSCustomObject]@{ Name = $name; Dir = $skillDir.Name; Desc = $desc }
 }
 
-function Get-DomainGroup($dirName) {
-  if ($dirName -match '^(expo-|eas-|gluestack-|uniwind|updating-expo-config|write-swift|mobile-native|animate-expo|vercel-react-native)') { return 'Expo, EAS & Mobile' }
-  if ($dirName -match '^seo') { return 'SEO' }
-  if ($dirName -match '^(gsap-|animate|animation-|choreograph|svg-animation|find-animation|improve-animations|review-animations|remove-animations|gestures)') { return 'Animation & GSAP' }
-  if ($dirName -match '(auth|two-factor|email-and-password|organization-best-practices)') { return 'Auth & Organizations' }
-  if ($dirName -match '^(neon|payload|cms-migration)') { return 'Neon, Payload & CMS' }
-  if ($dirName -match '^(vercel-|apple-design|ask-emil|ask-sonner|design-|huashu-design|impeccable|learn-taste|pick-ui-library|prototype|redesign-screen|taste-skill|pptx|diagram-design|data-visualization)') { return 'React, UI & Design' }
-  return 'Principles, Automation & Tools'
+# A broken file stops the script, so the old index stays (5.1 carries on past a parse error without try).
+function Read-Taxonomy {
+  try { $r = @(Get-Content "$h\.agents\skills-taxonomy.json" -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json | ForEach-Object { $_ }) }
+  catch { Write-Error "skills-taxonomy.json: $_"; exit 1 }
+  if (-not $r.Count) { Write-Error 'skills-taxonomy.json is empty'; exit 1 }
+  $r
 }
 
+# The index comes from ~/.agents/skills-taxonomy.json: category, tier, one "when" line; file order is the lead order.
 function Build-LibraryIndex {
   if (-not (Test-Path $lib)) { return }
-  $dirs = Get-ChildItem $lib -Directory | Sort-Object Name
-  $groups = [ordered]@{
-    'Expo, EAS & Mobile'             = @()
-    'SEO'                            = @()
-    'Animation & GSAP'               = @()
-    'Auth & Organizations'           = @()
-    'Neon, Payload & CMS'            = @()
-    'React, UI & Design'             = @()
-    'Principles, Automation & Tools' = @()
-  }
-  foreach ($d in $dirs) {
-    $meta = Get-SkillMeta $d
-    $g = Get-DomainGroup $d.Name
-    $groups[$g] += $meta
+  $dirs = @(Get-ChildItem $lib -Directory | Sort-Object Name)
+  $rows = @(Read-Taxonomy)
+  $onDisk = @($dirs.Name)
+  $known = @($rows.name)
+  foreach ($d in $dirs | Where-Object { $_.Name -notin $known }) {
+    "WARN  $($d.Name) is not in skills-taxonomy.json: listed as uncategorized"
+    $rows += [PSCustomObject]@{ name = $d.Name; category = 'uncategorized'; tier = 'P2'; when = (Get-SkillMeta $d).Desc }
   }
   $out = @(
     '# Skills Library Index'
     ''
-    "Archived on-demand skills ($($dirs.Count) top-level). Read ``~/.agents/skills-library/<name>/SKILL.md`` only when needed."
+    "On-demand skills ($($dirs.Count) top-level). Pick the category, read its [P1] first; a [P2] only when the task names its topic. Read ``~/.agents/skills-library/<name>/SKILL.md``."
     ''
   )
-  foreach ($k in $groups.Keys) {
-    if ($groups[$k].Count -eq 0) { continue }
-    $out += "## $k ($($groups[$k].Count))"
-    foreach ($item in $groups[$k]) {
-      $out += "- **$($item.Dir)**: $($item.Desc)"
-      $subs = @(Get-ChildItem (Join-Path $lib $item.Dir) -Recurse -Filter SKILL.md -ErrorAction SilentlyContinue | Where-Object { $_.Directory.Name -ne $item.Dir } | ForEach-Object { $_.Directory.Name })
-      if ($subs.Count) { $out += "  - sub-skills (nested, read their own SKILL.md): $($subs -join ', ')" }
+  foreach ($c in @($rows.category | Select-Object -Unique)) {
+    $in = @($rows | Where-Object { $_.category -eq $c })
+    $items = @($in | Where-Object { $_.name -in $onDisk })
+    $core = @($in | Where-Object { $_.name -notin $onDisk -and (Test-Path "$hub\$($_.name)") } | ForEach-Object { $_.name })
+    if (-not $items.Count -and -not $core.Count) { continue }
+    $out += "## $c ($($items.Count))"
+    if ($core.Count) { $out += "Already loaded by the host: $($core -join ', ')" }
+    foreach ($item in @($items | Where-Object { $_.tier -eq 'P1' }) + @($items | Where-Object { $_.tier -ne 'P1' })) {
+      $out += "- **$($item.name)** [$($item.tier)]: $($item.when)"
+      $root = Join-Path $lib $item.name
+      $subs = @(Get-ChildItem $root -Recurse -Filter SKILL.md -ErrorAction SilentlyContinue | Where-Object { $_.Directory.FullName -ne $root } | Sort-Object FullName | ForEach-Object { $_.FullName.Substring($lib.Length + 1) -replace '\\', '/' })
+      if ($subs.Count) { $out += "  - sub-skills (read the file): $($subs -join ', ')" }
     }
     $out += ''
   }
@@ -113,27 +110,19 @@ if ($Project -or $Pack) {
     Write-Error "Both -Project and -Pack are required together."
     exit 1
   }
-  $packPatterns = @{
-    'expo'      = '^(expo-|eas-|gluestack-|uniwind|updating-expo-config|write-swift|mobile-native|animate-expo|vercel-react-native|gestures)'
-    'seo'       = '^seo'
-    'gsap'      = '^gsap-'
-    'animation' = '^(gsap-|animate|animation-|choreograph|svg-animation|find-animation|improve-animations|review-animations|remove-animations|gestures)'
-    'neon'      = '^neon'
-    'auth'      = '(auth|two-factor|email-and-password|organization-best-practices)'
-    'payload'   = '^(payload|cms-migration)'
-    'react'     = '^(vercel-composition|vercel-react-best|ask-sonner)'
-    'design'    = '^(apple-design|ask-emil|design-|huashu-design|impeccable|learn-taste|pick-ui-library|prototype|redesign-screen|taste-skill|pptx|diagram-design)'
-  }
-  if (-not $packPatterns.ContainsKey($Pack)) {
-    Write-Error "Unknown pack '$Pack'. Valid packs: $($packPatterns.Keys -join ', ')"
+  # A pack is a category of skills-taxonomy.json.
+  $rows = @(Read-Taxonomy)
+  $names = @($rows | Where-Object { $_.category -eq $Pack } | ForEach-Object { $_.name })
+  if (-not $names.Count) {
+    Write-Error "Unknown pack '$Pack'. Valid packs: $(@($rows.category | Select-Object -Unique) -join ', ')"
     exit 1
   }
   $projSkills = Join-Path $Project '.agents\skills'
   if (-not (Test-Path $projSkills)) {
     Act "create $projSkills" { New-Item -ItemType Directory -Force $projSkills | Out-Null }
   }
-  $pattern = $packPatterns[$Pack]
-  $matched = Get-ChildItem $lib -Directory | Where-Object { $_.Name -match $pattern }
+  $matched = Get-ChildItem $lib -Directory | Where-Object { $_.Name -in $names }
+  if (-not $matched) { "Nothing to link: pack '$Pack' has no library skill." }
   foreach ($m in $matched) {
     $dest = Join-Path $projSkills $m.Name
     if (-not (Test-Path $dest)) {
